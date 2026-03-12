@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .progress {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 250px;
+            background: #f0f0f0;
+            object-fit: cover;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .card-content {
+            padding: 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .word {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .definition {
+            font-size: 1.1em;
+            color: #666;
+            line-height: 1.6;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hidden {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-flip {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-flip:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-prev,
+        .btn-next {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-prev:hover,
+        .btn-next:hover {
+            background: #f5f5f5;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .nav-buttons .btn {
+            flex: 1;
+        }
+        
+        .stats {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+        
+        .keyboard-hint {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8em;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Vocabulary</h1>
+            <div class="progress">
+                <span id="cardCount">0/100</span>
+            </div>
+            <div class="stats">
+                <p>Press SPACE to flip | ARROW KEYS to navigate</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img id="cardImage" class="card-image" src="" alt="Card image">
+            <div class="card-content">
+                <div class="word" id="word">-</div>
+                <div class="definition hidden" id="definition">-</div>
+            </div>
+            <div class="controls">
+                <button class="btn btn-flip" id="flipBtn">Show Definition</button>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-prev" id="prevBtn">← Previous</button>
+                <button class="btn btn-next" id="nextBtn">Next →</button>
+            </div>
+        </div>
+
+        <div class="keyboard-hint">
+            💡 Tip: Use arrow keys or buttons to navigate
+        </div>
+    </div>
+
+    <script>
+        let cards = [];
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        // Load cards from JSON file
+        async function loadCards() {
+            try {
+                const response = await fetch('cards.json');
+                cards = await response.json();
+                displayCard();
+            } catch (error) {
+                console.error('Error loading cards:', error);
+                document.querySelector('.card-content').innerHTML =
+                    '<p style="color: red;">Error loading cards. Make sure cards.json is in the same directory.</p>';
+            }
+        }
+
+        function displayCard() {
+            if (cards.length === 0) return;
+
+            const card = cards[currentIndex];
+            document.getElementById('cardImage').src = card.image;
+            document.getElementById('word').textContent = card.front;
+            document.getElementById('definition').textContent = card.back;
+            document.getElementById('cardCount').textContent = `${currentIndex + 1}/${cards.length}`;
+
+            isFlipped = false;
+            document.getElementById('definition').classList.add('hidden');
+            document.getElementById('flipBtn').textContent = 'Show Definition';
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === cards.length - 1;
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            const definition = document.getElementById('definition');
+            const flipBtn = document.getElementById('flipBtn');
+
+            if (isFlipped) {
+                definition.classList.remove('hidden');
+                flipBtn.textContent = 'Hide Definition';
+            } else {
+                definition.classList.add('hidden');
+                flipBtn.textContent = 'Show Definition';
+            }
+        }
+
+        function nextCard() {
+            if (currentIndex < cards.length - 1) {
+                currentIndex++;
+                displayCard();
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                displayCard();
+            }
+        }
+
+        // Event listeners
+        document.getElementById('flipBtn').addEventListener('click', flipCard);
+        document.getElementById('nextBtn').addEventListener('click', nextCard);
+        document.getElementById('prevBtn').addEventListener('click', prevCard);
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.code === 'ArrowRight') {
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+
+        // Load cards on page load
+        loadCards();
+    </script>
+</body>
+
+</html>

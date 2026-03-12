@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English Blocks</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div id="app">
+        <header class="app-header">
+            <h1>English Blocks</h1>
+            <p>1000 palabras en bloques de 10</p>
+        </header>
+
+        <section class="app-view active-view" data-view="cards">
+            <nav class="view-nav">
+                <button type="button" class="view-nav-btn active" data-target-view="cards">Cards</button>
+                <button type="button" class="view-nav-btn" data-target-view="create">Create Card</button>
+                <button type="button" class="view-nav-btn" data-target-view="concepts">Concepts</button>
+            </nav>
+
+            <section class="panel study-panel">
+                <div class="study-toolbar">
+                    <label class="field-group">
+                        <span>Unidad</span>
+                        <select id="study-unit"></select>
+                    </label>
+                    <label class="field-group">
+                        <span>Modo</span>
+                        <select id="study-mode">
+                            <option value="flashcard">Flashcard</option>
+                            <option value="learn">Aprender</option>
+                            <option value="combine">Combinar</option>
+                        </select>
+                    </label>
+                    <label class="toggle-group">
+                        <input id="favorites-only" type="checkbox" />
+                        <span>Solo favoritos</span>
+                    </label>
+                </div>
+
+                <div class="progress-panel">
+                    <div class="progress-track">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <div id="progress-pill" class="progress-pill">0%</div>
+                </div>
+
+                <div id="flashcard-mode" class="mode-panel active-mode">
+                    <div class="card-actions">
+                        <button id="show-example-btn" type="button" class="ghost-btn">Mostrar ejemplo</button>
+                        <div class="icon-actions">
+                            <button id="speak-btn" type="button" class="icon-btn" aria-label="Escuchar">Audio</button>
+                            <button id="favorite-btn" type="button" class="icon-btn" aria-label="Favorito">☆</button>
+                        </div>
+                    </div>
+
+                    <div id="example-box" class="example-box hidden-box"></div>
+
+                    <div id="flashcard-surface" class="flashcard-surface">
+                        <div id="flashcard-image-wrap" class="flashcard-image-wrap">
+                            <img id="flashcard-image" alt="Imagen de la palabra" />
+                        </div>
+                        <div id="flashcard-text" class="flashcard-text">Loading...</div>
+                    </div>
+
+                    <div class="study-actions">
+                        <button id="flip-card-btn" type="button" class="primary-btn">Voltear</button>
+                        <button id="next-card-btn" type="button" class="ghost-btn">Siguiente</button>
+                        <button id="delete-card-btn" type="button" class="danger-btn">Eliminar actual</button>
+                    </div>
+                </div>
+
+                <div id="learn-mode" class="mode-panel">
+                    <div class="learn-header">
+                        <div id="learn-counter" class="mini-pill">1</div>
+                        <div id="learn-percent" class="mini-pill muted-pill">0%</div>
+                    </div>
+                    <div id="learn-prompt" class="learn-prompt">Loading...</div>
+                    <p class="learn-label">Selecciona una respuesta</p>
+                    <div id="learn-options" class="learn-options"></div>
+                    <div id="learn-feedback" class="status-text"></div>
+                </div>
+
+                <p id="cards-status" class="status-text"></p>
+            </section>
+        </section>
+
+        <section class="app-view" data-view="create">
+            <nav class="view-nav">
+                <button type="button" class="view-nav-btn" data-target-view="cards">Cards</button>
+                <button type="button" class="view-nav-btn active" data-target-view="create">Create Card</button>
+                <button type="button" class="view-nav-btn" data-target-view="concepts">Concepts</button>
+            </nav>
+
+            <section class="panel create-panel">
+                <div class="panel-header">
+                    <h2>Create With AI</h2>
+                    <p>Genera cards nuevas en formato inglés a español.</p>
+                </div>
+                <div class="grid-fields">
+                    <label class="field-group">
+                        <span>Categoría</span>
+                        <input id="ai-topic" type="text" placeholder="animals, food, travel..." />
+                    </label>
+                    <label class="field-group">
+                        <span>Número</span>
+                        <input id="ai-count" type="number" min="1" max="20" value="5" />
+                    </label>
+                </div>
+                <div class="study-actions">
+                    <button id="generate-ai-btn" type="button" class="primary-btn">Generar con IA</button>
+                </div>
+                <p id="ai-status" class="status-text"></p>
+            </section>
+
+            <section class="panel create-panel">
+                <div class="panel-header">
+                    <h2>Create Manual Card</h2>
+                    <p>Crea una tarjeta nueva y se agregará al siguiente bloque disponible.</p>
+                </div>
+                <div class="grid-fields">
+                    <label class="field-group">
+                        <span>Inglés</span>
+                        <input id="new-front" type="text" placeholder="word" />
+                    </label>
+                    <label class="field-group">
+                        <span>Español</span>
+                        <input id="new-back" type="text" placeholder="traducción" />
+                    </label>
+                    <label class="field-group">
+                        <span>Hint de imagen</span>
+                        <input id="new-image-hint" type="text" placeholder="apple, house, dog..." />
+                    </label>
+                    <label class="field-group">
+                        <span>URL de imagen</span>
+                        <input id="new-image-url" type="text" placeholder="https://..." />
+                    </label>
+                </div>
+                <div class="study-actions">
+                    <button id="create-card-btn" type="button" class="primary-btn">Crear card</button>
+                </div>
+                <p id="admin-status" class="status-text"></p>
+            </section>
+        </section>
+
+        <section class="app-view" data-view="concepts">
+            <nav class="view-nav">
+                <button type="button" class="view-nav-btn" data-target-view="cards">Cards</button>
+                <button type="button" class="view-nav-btn" data-target-view="create">Create Card</button>
+                <button type="button" class="view-nav-btn active" data-target-view="concepts">Concepts</button>
+            </nav>
+
+            <section class="panel concepts-panel">
+                <div class="study-toolbar">
+                    <label class="field-group">
+                        <span>Unidad</span>
+                        <select id="concept-unit"></select>
+                    </label>
+                    <label class="toggle-group">
+                        <input id="concept-favorites-only" type="checkbox" />
+                        <span>Solo favoritos</span>
+                    </label>
+                    <div class="study-actions compact-actions">
+                        <button id="reload-combine-btn" type="button" class="primary-btn">Nueva ronda</button>
+                    </div>
+                </div>
+
+                <div class="panel-header compact-header">
+                    <h2>Combinar</h2>
+                    <p>Conecta imagen, palabra y traducción correctas.</p>
+                </div>
+
+                <div class="combine-board">
+                    <div class="combine-column">
+                        <h3>Imagen</h3>
+                        <div id="combine-images" class="combine-list"></div>
+                    </div>
+                    <div class="combine-column">
+                        <h3>Inglés</h3>
+                        <div id="combine-words" class="combine-list"></div>
+                    </div>
+                    <div class="combine-column">
+                        <h3>Español</h3>
+                        <div id="combine-definitions" class="combine-list"></div>
+                    </div>
+                </div>
+
+                <p id="combine-status" class="status-text"></p>
+            </section>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
